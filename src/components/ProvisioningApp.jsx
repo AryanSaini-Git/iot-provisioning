@@ -113,6 +113,15 @@ export default function ProvisioningApp() {
     setToast(`${device.name} ${status === 'Active' ? 'activated' : 'deactivated'}`)
   }
 
+  function updateDevice(device) {
+    saveData({
+      ...data,
+      devices: data.devices.map((item) => item.id === device.id ? { ...item, name: device.name, type: device.type, location: device.location } : item),
+      events: [makeEvent('Device configuration updated', `${device.name} · Registry service`, 'security'), ...data.events],
+    })
+    setToast(`${device.name} configuration saved`)
+  }
+
   function deleteDevice(device) {
     if (!window.confirm(`Delete "${device.name}" from your device registry?`)) return
 
@@ -177,7 +186,7 @@ export default function ProvisioningApp() {
       case 'Settings':
         return <SettingsPage storageError={storageError} onExport={exportData} />
       default:
-        return <OverviewPage devices={data.devices} events={data.events} services={data.services} activeCount={activeCount} pendingCount={pendingCount} userName={userName} onAddDevice={() => setModalOpen(true)} onNavigate={navigateTo} onProvision={provisionDevice} onToggleStatus={toggleDeviceStatus} onDelete={deleteDevice} onExport={exportData} />
+        return <OverviewPage devices={data.devices} events={data.events} services={data.services} activeCount={activeCount} pendingCount={pendingCount} userName={userName} onAddDevice={() => setModalOpen(true)} onNavigate={navigateTo} onProvision={provisionDevice} onToggleStatus={toggleDeviceStatus} onDelete={deleteDevice} onUpdateDevice={updateDevice} onExport={exportData} />
     }
   }
 

@@ -1,11 +1,15 @@
+import { useState } from 'react'
 import ActivityFeed from '../components/ActivityFeed.jsx'
-import DeviceTable from '../components/DeviceTable.jsx'
+import DeviceCarousel from '../components/DeviceCarousel.jsx'
+import DeviceDetailsModal from '../components/DeviceDetailsModal.jsx'
 import Icon from '../components/Icon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import ServiceStrip from '../components/ServiceStrip.jsx'
 import StatCard from '../components/StatCard.jsx'
 
-export default function OverviewPage({ devices, events, services, activeCount, pendingCount, userName, onAddDevice, onNavigate, onProvision, onToggleStatus, onDelete, onExport }) {
+export default function OverviewPage({ devices, events, services, activeCount, pendingCount, userName, onAddDevice, onNavigate, onProvision, onToggleStatus, onDelete, onUpdateDevice, onExport }) {
+  const [deviceDialog, setDeviceDialog] = useState(null)
+
   return (
     <>
       <PageHeader eyebrow="DEVICE OPERATIONS" title={`Good morning, ${userName}`} description="Identity, enrollment and service status across your IoT fleet.">
@@ -20,7 +24,15 @@ export default function OverviewPage({ devices, events, services, activeCount, p
       <section className="overview-grid">
         <article className="panel device-panel">
           <div className="panel-heading"><div><h2>Devices</h2><p>Your connected device fleet</p></div><button type="button" className="text-button" onClick={() => onNavigate('Devices')}>View all <Icon name="arrow" size={14} /></button></div>
-          <DeviceTable devices={devices.slice(0, 4)} onProvision={onProvision} onToggleStatus={onToggleStatus} onDelete={onDelete} />
+          <DeviceCarousel
+            key={devices.map((device) => device.id).join('|')}
+            devices={devices}
+            onViewDetails={(device) => setDeviceDialog({ device, mode: 'details' })}
+            onConfigure={(device) => setDeviceDialog({ device, mode: 'configure' })}
+            onProvision={onProvision}
+            onToggleStatus={onToggleStatus}
+            onDelete={onDelete}
+          />
           <button type="button" className="panel-footer-link" onClick={() => onNavigate('Devices')}>Manage all devices <Icon name="arrow" size={14} /></button>
         </article>
         <article className="panel activity-panel">
@@ -44,6 +56,7 @@ export default function OverviewPage({ devices, events, services, activeCount, p
           </div>
         </article>
       </section>
+      {deviceDialog && <DeviceDetailsModal device={deviceDialog.device} mode={deviceDialog.mode} onClose={() => setDeviceDialog(null)} onSave={onUpdateDevice} />}
     </>
   )
 }
