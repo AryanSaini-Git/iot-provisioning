@@ -15,11 +15,14 @@ export function readStoredData() {
         window.localStorage.removeItem(LEGACY_STORAGE_KEY)
       }
       const savedDeviceIds = new Set(parsed.devices.map((device) => device.id))
+      const deletedDeviceIds = Array.isArray(parsed.deletedDeviceIds) ? parsed.deletedDeviceIds : []
+      const deletedDeviceIdSet = new Set(deletedDeviceIds)
       return {
         ...parsed,
+        deletedDeviceIds,
         devices: [
           ...parsed.devices,
-          ...initialDevices.filter((device) => !savedDeviceIds.has(device.id)),
+          ...initialDevices.filter((device) => !savedDeviceIds.has(device.id) && !deletedDeviceIdSet.has(device.id)),
         ],
       }
     }

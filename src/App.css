@@ -154,7 +154,14 @@ h1, h2, p { margin-top: 0; }
 .status-inactive { color: #74796f; border-color: #e1e1d9; background: #efefe9; }
 .last-seen { color: #747a72; font-size: 8px; }
 .device-actions { text-align: right; }
-.row-more { width: 25px; height: 25px; }
+.device-action-group { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.status-toggle-button { min-height: 25px; padding: 0 7px; border: 1px solid transparent; border-radius: 5px; font-size: 8px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.status-toggle-activate { border-color: #d6e0d1; color: #46684a; background: #edf2e9; }
+.status-toggle-activate:hover { border-color: #aabca3; background: #e4ecdf; }
+.status-toggle-deactivate { border-color: #ead8cf; color: #98513d; background: #f7ede8; }
+.status-toggle-deactivate:hover { border-color: #d8b8a9; background: #f1e2da; }
+.delete-device-button { width: 25px; height: 25px; color: #a64e43; }
+.delete-device-button:hover { color: #843d35; background: #f4e8e4; }
 .provision-button { display: inline-flex; align-items: center; gap: 3px; padding: 4px 6px; border: 1px solid #d3ddce; color: #4b6c48; background: #eef2e9; font-size: 8px; font-weight: 600; cursor: pointer; }
 .provision-button:hover { border-color: #95a58a; background: #e5ecdf; }
 .panel-footer-link { display: flex; width: 100%; min-height: 34px; align-items: center; justify-content: center; gap: 5px; margin-top: 1px; border: 0; border-top: 1px solid var(--line); color: var(--muted); background: transparent; font-size: 8px; cursor: pointer; }

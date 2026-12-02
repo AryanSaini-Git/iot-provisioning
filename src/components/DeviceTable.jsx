@@ -1,6 +1,6 @@
 import Icon from './Icon.jsx'
 
-export default function DeviceTable({ devices, onProvision, showAll = false }) {
+export default function DeviceTable({ devices, onProvision, onToggleStatus, onDelete, showAll = false }) {
   return (
     <div className="table-scroll">
       <table className="device-table">
@@ -12,7 +12,13 @@ export default function DeviceTable({ devices, onProvision, showAll = false }) {
               <td><span className="location-cell"><Icon name="pin" size={14} />{device.location}</span></td>
               <td><span className={`device-status status-${device.status.toLowerCase()}`}><i />{device.status}</span></td>
               <td><span className="last-seen">{device.lastSeen}</span></td>
-              <td className="device-actions">{device.status === 'Pending' ? <button type="button" className="provision-button" onClick={() => onProvision(device)}>{showAll ? 'Provision' : 'Set up'} <Icon name="arrow" size={13} /></button> : <button type="button" className="icon-button row-more" aria-label={`More options for ${device.name}`}><Icon name="more" size={17} /></button>}</td>
+              <td className="device-actions">
+                <div className="device-action-group">
+                  {device.status === 'Pending' && <button type="button" className="provision-button" onClick={() => onProvision(device)}>{showAll ? 'Provision' : 'Set up'} <Icon name="arrow" size={13} /></button>}
+                  {onToggleStatus && device.status !== 'Pending' && <button type="button" className={`status-toggle-button ${device.status === 'Active' ? 'status-toggle-deactivate' : 'status-toggle-activate'}`} onClick={() => onToggleStatus(device)}>{device.status === 'Active' ? 'Deactivate' : 'Activate'}</button>}
+                  {onDelete && <button type="button" className="icon-button delete-device-button" aria-label={`Delete ${device.name}`} title="Delete device" onClick={() => onDelete(device)}><Icon name="trash" size={15} /></button>}
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

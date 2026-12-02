@@ -101,6 +101,30 @@ export default function ProvisioningApp() {
     setToast(`${device.name} provisioned successfully`)
   }
 
+  function toggleDeviceStatus(device) {
+    const status = device.status === 'Active' ? 'Inactive' : 'Active'
+    saveData({
+      ...data,
+      devices: data.devices.map((item) => item.id === device.id
+        ? { ...item, status, lastSeen: status === 'Active' ? 'Just now' : item.lastSeen }
+        : item),
+      events: [makeEvent(`Device ${status.toLowerCase()}`, `${device.name} · Device registry`), ...data.events],
+    })
+    setToast(`${device.name} ${status === 'Active' ? 'activated' : 'deactivated'}`)
+  }
+
+  function deleteDevice(device) {
+    if (!window.confirm(`Delete "${device.name}" from your device registry?`)) return
+
+    saveData({
+      ...data,
+      devices: data.devices.filter((item) => item.id !== device.id),
+      deletedDeviceIds: [...new Set([...(data.deletedDeviceIds || []), device.id])],
+      events: [makeEvent('Device removed from registry', `${device.name} · Device registry`, 'security'), ...data.events],
+    })
+    setToast(`${device.name} deleted`)
+  }
+
   function exportData() {
     const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(file)
@@ -143,7 +167,7 @@ export default function ProvisioningApp() {
   function renderPage() {
     switch (activePage) {
       case 'Devices':
-        return <DevicesPage devices={filteredDevices} totalCount={data.devices.length} query={query} onQueryChange={setQuery} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} onAddDevice={() => setModalOpen(true)} onProvision={provisionDevice} onExport={exportData} />
+        return <DevicesPage devices={filteredDevices} totalCount={data.devices.length} query={query} onQueryChange={setQuery} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} onAddDevice={() => setModalOpen(true)} onProvision={provisionDevice} onToggleStatus={toggleDeviceStatus} onDelete={deleteDevice} onExport={exportData} />
       case 'Provisioning':
         return <ProvisioningPage devices={data.devices} pendingCount={pendingCount} onAddDevice={() => setModalOpen(true)} onProvision={provisionDevice} />
       case 'Ledger':
@@ -153,7 +177,7 @@ export default function ProvisioningApp() {
       case 'Settings':
         return <SettingsPage storageError={storageError} onExport={exportData} />
       default:
-        return <OverviewPage devices={data.devices} events={data.events} services={data.services} activeCount={activeCount} pendingCount={pendingCount} userName={userName} onAddDevice={() => setModalOpen(true)} onNavigate={navigateTo} onProvision={provisionDevice} onExport={exportData} />
+        return <OverviewPage devices={data.devices} events={data.events} services={data.services} activeCount={activeCount} pendingCount={pendingCount} userName={userName} onAddDevice={() => setModalOpen(true)} onNavigate={navigateTo} onProvision={provisionDevice} onToggleStatus={toggleDeviceStatus} onDelete={deleteDevice} onExport={exportData} />
     }
   }
 

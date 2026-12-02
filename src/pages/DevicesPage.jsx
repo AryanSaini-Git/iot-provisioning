@@ -2,7 +2,7 @@ import DeviceTable from '../components/DeviceTable.jsx'
 import Icon from '../components/Icon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 
-export default function DevicesPage({ devices, totalCount, query, onQueryChange, statusFilter, onStatusFilterChange, onAddDevice, onProvision, onExport }) {
+export default function DevicesPage({ devices, totalCount, query, onQueryChange, statusFilter, onStatusFilterChange, onAddDevice, onProvision, onToggleStatus, onDelete, onExport }) {
   return (
     <>
       <PageHeader isPageTitle eyebrow="DEVICE MANAGEMENT" title="Your devices" description="Manage identities and provisioning across your network.">
@@ -17,7 +17,7 @@ export default function DevicesPage({ devices, totalCount, query, onQueryChange,
             <button type="button" className="icon-button export-button" aria-label="Export data" onClick={onExport}><Icon name="download" size={17} /></button>
           </div>
         </div>
-        <DeviceTable devices={devices} onProvision={onProvision} showAll />
+        <DeviceTable devices={devices} onProvision={onProvision} onToggleStatus={onToggleStatus} onDelete={onDelete} showAll />
         {devices.length === 0 && <div className="empty-state"><span className="empty-state-icon"><Icon name="search" size={22} /></span><strong>No devices found</strong><p>Try a different search or status filter.</p></div>}
       </section>
     </>
