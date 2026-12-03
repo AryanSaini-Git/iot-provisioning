@@ -15,6 +15,8 @@ import ServicesPage from '../pages/ServicesPage.jsx'
 import SettingsPage from '../pages/SettingsPage.jsx'
 import AuthenticationPage from '../pages/AuthenticationPage.jsx'
 
+const INITIAL_PAGE = 'Overview'
+
 function getDisplayNameFromEmail(email) {
   const username = email.split('@')[0]
   const words = username.split(/[._+-]+/).filter(Boolean)
@@ -24,7 +26,7 @@ function getDisplayNameFromEmail(email) {
 export default function ProvisioningApp() {
   const [signedInEmail, setSignedInEmail] = useState(readSignedInEmail)
   const [data, setData] = useState(readStoredData)
-  const [activePage, setActivePage] = useState('Overview')
+  const [activePage, setActivePage] = useState(INITIAL_PAGE)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('All status')
   const [modalOpen, setModalOpen] = useState(false)
@@ -32,6 +34,20 @@ export default function ProvisioningApp() {
   const [storageError, setStorageError] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [form, setForm] = useState({ name: '', type: 'Temperature', location: '' })
+
+  useEffect(() => {
+    window.history.replaceState({ appPage: INITIAL_PAGE }, '', window.location.href)
+
+    function handlePopState(event) {
+      if (typeof event.state?.appPage === 'string') {
+        setActivePage(event.state.appPage)
+      }
+      setMobileMenuOpen(false)
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -87,7 +103,7 @@ export default function ProvisioningApp() {
     setForm({ name: '', type: 'Temperature', location: '' })
     setModalOpen(false)
     setToast(`${name} added to the provisioning queue`)
-    setActivePage('Devices')
+    navigateTo('Devices')
   }
 
   function provisionDevice(device) {
@@ -146,6 +162,9 @@ export default function ProvisioningApp() {
   }
 
   function navigateTo(page) {
+    if (page !== activePage) {
+      window.history.pushState({ appPage: page }, '', window.location.href)
+    }
     setActivePage(page)
     setMobileMenuOpen(false)
   }

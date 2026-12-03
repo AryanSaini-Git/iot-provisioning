@@ -42,7 +42,19 @@ export default function OverviewPage({ devices, events, services, activeCount, p
         </article>
       </section>
       <section className="bottom-grid">
-        <article className="panel service-panel">
+        <article
+          className="panel service-panel"
+          role="link"
+          aria-label="Open Microservices page"
+          tabIndex={0}
+          onClick={() => onNavigate('Services')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              onNavigate('Services')
+            }
+          }}
+        >
           <div className="panel-heading service-panel-heading"><div><h2>Microservices</h2><p>Provisioning pipeline status</p></div><span className="status-summary"><span /> All systems operational</span></div>
           <ServiceStrip services={services.slice(0, 4)} />
         </article>

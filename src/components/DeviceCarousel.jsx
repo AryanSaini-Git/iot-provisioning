@@ -7,10 +7,13 @@ export default function DeviceCarousel({ devices, onViewDetails, onConfigure, on
   const touchStart = useRef(null)
   const wheelGesture = useRef({ accumulatedDelta: 0, coolingDown: false, timeout: null })
   const [activeIndex, setActiveIndex] = useState(0)
-  const activeIndexRef = useRef(activeIndex)
+  const activeIndexRef = useRef(0)
 
   const goToDevice = (index) => {
-    setActiveIndex(Math.max(0, Math.min(devices.length - 1, index)))
+    if (!devices.length) return
+    const wrappedIndex = (index % devices.length + devices.length) % devices.length
+    activeIndexRef.current = wrappedIndex
+    setActiveIndex(wrappedIndex)
   }
 
   const handleTouchStart = (event) => {
@@ -61,13 +64,14 @@ export default function DeviceCarousel({ devices, onViewDetails, onConfigure, on
       if (Math.abs(gesture.accumulatedDelta) < 36) return
 
       const currentIndex = activeIndexRef.current
-      const nextIndex = Math.max(0, Math.min(devices.length - 1, currentIndex + (gesture.accumulatedDelta > 0 ? 1 : -1)))
+      const direction = gesture.accumulatedDelta > 0 ? 1 : -1
+      const nextIndex = (currentIndex + direction + devices.length) % devices.length
       gesture.accumulatedDelta = 0
-      if (nextIndex === currentIndex) return
 
       event.preventDefault()
       gesture.coolingDown = true
       restartCooldown()
+      activeIndexRef.current = nextIndex
       setActiveIndex(nextIndex)
     }
 
@@ -81,10 +85,6 @@ export default function DeviceCarousel({ devices, onViewDetails, onConfigure, on
     }
   }, [canNavigate, devices.length])
 
-  useEffect(() => {
-    activeIndexRef.current = activeIndex
-  }, [activeIndex])
-
   return (
     <section className="device-carousel" aria-label="Device card stack">
       <div className="device-carousel-topline">
@@ -92,8 +92,8 @@ export default function DeviceCarousel({ devices, onViewDetails, onConfigure, on
         {canNavigate && (
           <div className="device-carousel-controls">
             <span className="carousel-position" aria-live="polite">{String(activeIndex + 1).padStart(2, '0')} <i>/</i> {String(devices.length).padStart(2, '0')}</span>
-            <button type="button" className="carousel-arrow" aria-label="Previous device" disabled={activeIndex === 0} onClick={() => goToDevice(activeIndex - 1)}><Icon name="chevron" size={17} /></button>
-            <button type="button" className="carousel-arrow carousel-arrow-next" aria-label="Next device" disabled={activeIndex >= devices.length - 1} onClick={() => goToDevice(activeIndex + 1)}><Icon name="chevron" size={17} /></button>
+            <button type="button" className="carousel-arrow" aria-label="Previous device" onClick={() => goToDevice(activeIndex - 1)}><Icon name="chevron" size={17} /></button>
+            <button type="button" className="carousel-arrow carousel-arrow-next" aria-label="Next device" onClick={() => goToDevice(activeIndex + 1)}><Icon name="chevron" size={17} /></button>
           </div>
         )}
       </div>
